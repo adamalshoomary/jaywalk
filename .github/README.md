@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://adamalshoomary.github.io/jaywalk/"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="/.github/readme/still-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="/.github/readme/still.png"><source media="(prefers-color-scheme: dark)" srcset="/.github/readme/logo-dark.webp"><img src="/.github/readme/logo.webp" alt="jaywalk. A blue jay walks over the name, which is painted on the page like road paint. The dot of the j is a red light." width="838"></picture></a>
+<a href="https://adamalshoomary.github.io/jaywalk/#gh-light-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/.github/readme/still.png"><img src="/.github/readme/logo.webp" alt="jaywalk. A blue jay walks over the name, which is painted on the page like road paint. The dot of the j is a red light." width="838"></picture></a><a href="https://adamalshoomary.github.io/jaywalk/#gh-dark-mode-only"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/.github/readme/still-dark.png"><img src="/.github/readme/logo-dark.webp" alt="jaywalk. A blue jay walks over the name, which is painted on the page like road paint. The dot of the j is a red light." width="838"></picture></a>
 
 **Claude asks. jaywalk says yes.**
 
@@ -8,7 +8,7 @@
 
 </div>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="/.github/readme/walk-dark.gif"><img src="/jaywalk/docs/walk.gif" alt="A chat in Bypass permissions. A click turns the small walking person under the prompt from grey to orange. As Claude clears a folder, a small orange person walks over a crossing in the working row, then turns back into Claude's dots."></picture>
+<a href="https://adamalshoomary.github.io/jaywalk/#gh-light-mode-only"><img src="/jaywalk/docs/walk.gif" alt="A chat in Bypass permissions. A click turns the small walking person under the prompt from grey to orange. As Claude clears a folder, a small orange person walks over a crossing in the working row, then turns back into Claude's dots."></a><a href="https://adamalshoomary.github.io/jaywalk/#gh-dark-mode-only"><img src="/.github/readme/walk-dark.gif" alt="A chat in Bypass permissions. A click turns the small walking person under the prompt from grey to orange. As Claude clears a folder, a small orange person walks over a crossing in the working row, then turns back into Claude's dots."></a>
 
 Bypass permissions still stops to ask about some commands. Click the small person under the prompt, and jaywalk answers yes in that chat. While it is on, Claude can change or delete your files without asking.
 
