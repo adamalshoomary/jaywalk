@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121417">
+<title>jaywalk: Claude asks, jaywalk says yes</title>
+<meta name="description" content="jaywalk is a Claude Code mod that says yes when Bypass permissions still stops to ask, in the chats where you turn it on. Install it in one click.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="jaywalk">
+<meta property="og:description" content="Claude asks. jaywalk says yes. A free Claude Code mod for the desktop app on macOS. It answers what Bypass permissions still stops for, in the chats where you turn it on.">
+<meta property="og:url" content="https://adamalshoomary.github.io/jaywalk/">
+<meta property="og:image" content="https://adamalshoomary.github.io/jaywalk/card.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A blue jay walks over a crossing on a foggy morning while cars, people and a dog wait for the red light.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121417'/%3E%3Cg transform='translate(4.2 4)' fill='none' stroke='%23D97757' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13.1' cy='3.7' r='2.35' fill='%23D97757' stroke='none'/%3E%3Cpath stroke-width='3.6' d='M12.6 8.8 11.9 13.4'/%3E%3Cpath stroke-width='2.2' d='M11.7 13.9 14 17.1 16 20.8M11.7 13.9 11.4 17.5 7.4 20.4'/%3E%3Cpath stroke-width='1.9' d='M12.7 8.2 9.8 10.1 8 13.1M12.7 8.2 14.7 10.9 17.7 11.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<style>
+  @font-face { font-family: "Bricolage"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/bricolage.woff2) format("woff2"); }
+
+  :root { --dark: #121417; --white: #f6f4ee; --ink: #14181c; --red: #ff3b2b; --green: #19e36b; --green-ink: #02150a; --ease: cubic-bezier(.22, 1, .36, 1); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--dark); }
+  body { color: var(--white); font: 700 15px/1.4 "Bricolage", "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; }
+  .live #view { opacity: 1; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* The name alone, in the dark. The dot of its j is the red light. It flies to the signal as the street comes up. */
+  .title { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; pointer-events: none; }
+  .title h1 { position: relative; margin: 0; font-size: clamp(54px, 8.4vw, 122px); line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
+  .title h1 span { transition: opacity .7s ease; }
+  .title .dot { position: absolute; left: .058em; top: .058em; width: .178em; height: .178em; border-radius: 50%; background: var(--red); box-shadow: 0 0 .22em rgba(255, 59, 43, .55); will-change: transform; }
+  .live .title h1 span { opacity: 0; }
+
+  /* The words, in the empty fog between the crowd and the light. They come up once the focus has settled, and then stay.
+     --u is how tall the street's own picture is in this window, so the words keep their place in it. */
+  .words { position: fixed; z-index: 2; --at: var(--u, 100vh); left: calc(50vw - var(--at) * .168); top: calc(50vh - var(--at) * .405); width: calc(var(--at) * .56); color: var(--ink); pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease); }
+  .words p { margin: 0; }
+  .tag { font-size: calc(var(--at) * .049); line-height: 1.04; letter-spacing: -.028em; }
+  .tag span { display: block; white-space: nowrap; }
+  .told .words { opacity: 1; }
+  .tall .words { left: 37vw; top: max(4.5vh, env(safe-area-inset-top)); width: 58vw; }
+  .tall .tag { font-size: clamp(19px, min(7vw, 3.4vh), 40px); }
+
+  /* The links. With the street running they sit unseen over the keys of the push button. Without it they are ordinary buttons. */
+  .keys { position: fixed; left: 0; right: 0; top: calc(50% + clamp(66px, 8vw, 110px)); z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 26px; padding: 0 24px; opacity: 0; animation: late .6s 3.4s var(--ease) forwards; }
+  @keyframes late { to { opacity: 1; } }
+  .keys a, .keys button { all: unset; cursor: pointer; }
+  html:not(.live) .keys a, html:not(.live) .keys button { color: var(--white); font-size: 15px; border-bottom: 2px solid rgba(246, 244, 238, .35); padding: 3px 0; }
+  html:not(.live) .keys #k-install { padding: 15px 26px; border: 0; border-radius: 12px; background: var(--green); color: var(--green-ink); font-size: 17px; }
+  html:not(.live) .keys #k-sound { display: none; }
+  html:not(.live) .keys :focus-visible { outline: 3px solid var(--white); outline-offset: 4px; border-radius: 8px; }
+  html:not(.js) #k-copy { display: none; }
+  .line { margin: 0; user-select: all; }
+  .boot .keys { animation: none; visibility: hidden; }
+  .live .keys { position: static; display: block; padding: 0; opacity: 1; animation: none; visibility: visible; }
+  .live .keys a, .live .keys button { position: fixed; left: 0; top: 0; z-index: 3; display: block; border-radius: 7px; color: transparent; font-size: 1px; overflow: hidden; white-space: nowrap; user-select: none; will-change: transform; }
+  .live .keys :focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 9px rgba(18, 20, 23, .75); }
+  .js .line { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* No 3D on this browser, or no scripts: one still picture of the street, the words and the same links. */
+  .fallback body, html:not(.js) body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; min-height: 100%; height: auto; padding: 28px 24px; overflow: auto; }
+  .fallback body::before, html:not(.js) body::before { content: ""; width: min(100%, 860px); aspect-ratio: 2; border-radius: 16px; background: url(card.png) center / cover; }
+  .fallback, html:not(.js) { overflow: auto; }
+  .fallback #view, html:not(.js) #view, .fallback .title, html:not(.js) .title { display: none; }
+  .fallback .words, html:not(.js) .words, .fallback .keys, html:not(.js) .keys, .fallback .line, html:not(.js) .line { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; padding: 0; text-align: center; opacity: 1; animation: none; visibility: visible; color: var(--white); }
+  .fallback .tag, html:not(.js) .tag { font-size: clamp(28px, 5vw, 46px); }
+  .fallback .line, html:not(.js) .line { font-size: 14px; opacity: .8; overflow-wrap: anywhere; }
+
+  .card .keys, .card .line, .card .words, .card .title { display: none; }        /* the link preview picture: the street alone */
+  .cut .title h1 span, .cut .words { transition: none; } .cut .dot { display: none; }
+  @media (prefers-reduced-motion: reduce) { .title h1 span, .words { transition: none; } .live .dot { display: none; } }
+</style>
+<script>document.documentElement.classList.add("js");</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+
+<div class="title"><h1 aria-label="jaywalk"><span aria-hidden="true">&#x237;aywalk</span><i class="dot" aria-hidden="true"></i></h1></div>
+
+<div class="words">
+  <p class="tag"><span>Claude asks.</span> <span>jaywalk says yes.</span></p>
+</div>
+
+<nav class="keys" aria-label="Install jaywalk">
+  <a id="k-install" href="claude://code/new?q=Install%20the%20jaywalk%20mod%20from%20https%3A%2F%2Fgithub.com%2Fadamalshoomary%2Fjaywalk.">Install in Claude Code</a>
+  <button id="k-copy" type="button">Copy the install line</button>
+  <a id="k-github" href="https://github.com/adamalshoomary/jaywalk" target="_blank" rel="noopener">GitHub</a>
+  <button id="k-sound" type="button" aria-pressed="false">Sound</button>
+</nav>
+<p class="line">Install the jaywalk mod from https://github.com/adamalshoomary/jaywalk.</p>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<script type="module" src="crossing/main.js"></script>
+</body>
+</html>

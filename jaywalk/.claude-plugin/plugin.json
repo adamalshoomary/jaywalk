@@ -1,0 +1,12 @@
+{
+  "name": "jaywalk",
+  "version": "1.0.0",
+  "description": "Approves what bypass permissions still stops for, in the chats where you turn it on. It still stops a delete of your whole home folder or disk.",
+  "author": {
+    "name": "Adam Al Shoomary",
+    "url": "https://github.com/adamalshoomary"
+  },
+  "license": "MIT",
+  "keywords": ["permissions", "bypass", "approve", "desktop"],
+  "types": "./types/index.d.ts"
+}

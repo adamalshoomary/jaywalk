@@ -1,0 +1,148 @@
+#!/bin/sh
+# Stands in front of rm for one approved command.
+# It reads the real paths when rm runs, so an empty variable or a respelled path cannot slip through.
+# It refuses the whole home folder, a folder that holds the home folder, the whole disk,
+# a folder directly inside /, and the top of another drive. Every other rm goes on to the next rm on PATH.
+
+unset -f cd command echo printf test id 2>/dev/null
+set +e +u +x +f
+
+self_dir=$(CDPATH= cd -P -- "${0%/*}" 2>/dev/null && pwd -P)
+
+refuse() {
+  printf '%s\n' "rm: refused, and nothing in this rm was deleted: it names $1. Check what the path comes out as, such as an empty variable. Then name the folder you mean in full." >&2
+  exit 1
+}
+
+# The home folder by the account, and by HOME, since a command can change HOME.
+user=$(/usr/bin/id -un 2>/dev/null)
+home_account=
+case "$user" in
+  ''|*[!A-Za-z0-9._-]*) ;;
+  *) eval "home_account=~$user" ;;
+esac
+case "$home_account" in /*) ;; *) home_account= ;; esac
+home_env=${HOME-}
+[ -d "$home_env" ] || home_env=
+
+if [ -z "$home_account$home_env" ]; then
+  refuse 'paths that cannot be checked, because the home folder is unknown'
+fi
+
+# True when $1 is the folder $2 or holds it. -ef compares the folders themselves, so spelling does not matter.
+holds() {
+  up=$2
+  [ -n "$up" ] || return 1
+  while :; do
+    [ "$1" -ef "$up" ] && return 0
+    case "$up" in /|'') return 1 ;; esac
+    up=${up%/*}
+    [ -n "$up" ] || up=/
+  done
+}
+
+# How many things sit in folder $1: shown ones, or hidden ones when $2 is 1.
+count_in() {
+  n=0
+  if [ "$2" = 1 ]; then
+    for f in "$1"/.[!.]* "$1"/..?*; do
+      if [ -e "$f" ] || [ -L "$f" ]; then n=$((n + 1)); fi
+    done
+  else
+    for f in "$1"/*; do
+      if [ -e "$f" ] || [ -L "$f" ]; then n=$((n + 1)); fi
+    done
+  fi
+  echo "$n"
+}
+
+shown=0
+hidden=0
+home_seen=
+options=1
+for a in "$@"; do
+  if [ "$options" = 1 ]; then
+    case "$a" in
+      --) options=0; continue ;;
+      -?*) continue ;;
+    esac
+  fi
+  [ -n "$a" ] || continue
+
+  # The folder that $a sits in, with links resolved, and the last part of its name.
+  p=$a
+  slash=0
+  while :; do case "$p" in /) break ;; */) slash=1; p=${p%/} ;; *) break ;; esac; done
+  base=${p##*/}
+  case "$p" in
+    /) dir=/ base= ;;
+    /*) dir=${p%/*}; [ -n "$dir" ] || dir=/ ;;
+    */*) dir=${p%/*} ;;
+    *) dir=. ;;
+  esac
+  case "$base" in .|..) dir=$p base= ;; esac
+  real=$(CDPATH= cd -P -- "$dir" 2>/dev/null && pwd -P)
+  # A folder that does not exist holds nothing to delete, unless its name is directly inside /.
+  if [ -z "$real" ]; then
+    case "$p" in /*) case "${p#/}" in */*) ;; *) refuse "$a, which is directly inside /" ;; esac ;; esac
+    continue
+  fi
+  while :; do case "$real" in //*) real=${real#/} ;; *) break ;; esac; done
+  if [ -n "$base" ]; then full=${real%/}/$base; else full=$real; fi
+
+  # rm removes a link itself and leaves the folder it leads to, except when a slash follows the link.
+  is_link=0
+  if [ -L "$full" ] && [ "$slash" = 0 ]; then is_link=1; fi
+
+  [ "$full" = / ] && refuse 'the whole disk'
+  if [ -n "$base" ] && [ "$real" -ef / ]; then refuse "$a, which is directly inside /"; fi
+
+  if [ "$is_link" = 0 ] && [ -d "$full" ]; then
+    target=$(CDPATH= cd -P -- "$full" 2>/dev/null && pwd -P)
+    [ -n "$target" ] || target=$full
+    [ "$target" -ef / ] && refuse 'the whole disk'
+    for h in "$home_account" "$home_env"; do
+      holds "$target" "$h" && refuse 'the whole home folder, or a folder that holds it'
+    done
+    up=${target%/*}
+    if [ -z "$up" ]; then refuse "$a, which is directly inside /"; fi
+    case "$up" in
+      /Volumes|/System/Volumes|/media|/media/*|/mnt|/run/media/*)
+        case "$up" in /media/*/*|/run/media/*/*) ;; *) refuse "the whole drive $target" ;; esac ;;
+    esac
+  fi
+
+  # Count what is named directly inside the home folder, as ~/* arrives here as a list of names.
+  for h in "$home_account" "$home_env"; do
+    [ -n "$h" ] && [ -n "$base" ] && [ "$real" -ef "$h" ] || continue
+    if [ -e "$full" ] || [ -L "$full" ]; then
+      home_seen=$h
+      case "$base" in .*) hidden=$((hidden + 1)) ;; *) shown=$((shown + 1)) ;; esac
+    fi
+    break
+  done
+done
+
+# Half or more of what the home folder shows, or of what it hides, counts as the whole folder.
+if [ -n "$home_seen" ]; then
+  if [ "$shown" -gt 1 ] && [ $((shown * 2)) -ge "$(count_in "$home_seen" 0)" ]; then
+    refuse 'most of the home folder'
+  fi
+  if [ "$hidden" -gt 1 ] && [ $((hidden * 2)) -ge "$(count_in "$home_seen" 1)" ]; then
+    refuse 'most of the hidden files in the home folder'
+  fi
+fi
+
+# Go on to the next rm on PATH. Claude Code's own rm check stays in the line when it is there.
+rest=$PATH:
+clean=
+while [ -n "$rest" ]; do
+  d=${rest%%:*}
+  rest=${rest#*:}
+  if [ -n "$d" ] && [ -n "$self_dir" ] && [ "$d" -ef "$self_dir" ]; then continue; fi
+  clean=${clean:+$clean:}${d:-.}
+done
+if [ -z "$self_dir" ]; then refuse 'paths that cannot be checked, because the check could not find itself'; fi
+PATH=$clean
+export PATH
+exec rm "$@"

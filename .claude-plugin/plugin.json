@@ -1,0 +1,9 @@
+{
+  "name": "jaywalk",
+  "version": "1.0.0",
+  "description": "The version, for update checks. The mod itself is in jaywalk/.",
+  "author": {
+    "name": "Adam Al Shoomary",
+    "url": "https://github.com/adamalshoomary"
+  }
+}

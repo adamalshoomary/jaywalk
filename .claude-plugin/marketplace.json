@@ -1,0 +1,17 @@
+{
+  "name": "jaywalk",
+  "owner": {
+    "name": "Adam Al Shoomary",
+    "url": "https://github.com/adamalshoomary"
+  },
+  "metadata": {
+    "description": "The jaywalk mod for Claude Code: approves what bypass permissions still stops for."
+  },
+  "plugins": [
+    {
+      "name": "jaywalk",
+      "source": "./jaywalk",
+      "description": "Approves what bypass permissions still stops for, in the chats where you turn it on. It still stops a delete of your whole home folder or disk."
+    }
+  ]
+}

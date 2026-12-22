@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  Source of .github/site/card.png, the 1280x640 link preview card.
+  GitHub shows it when someone shares the repository link (Settings, Social preview).
+  The install page uses it as og:image, and shows it when a browser has no 3D.
+
+  The card is one still frame of the install page. The page draws that frame when its address ends in ?card.
+  This file shows the frame at the card's size.
+
+  To render it again on macOS, from the repository root:
+  1. Run: python3 -m http.server 8000 --directory .github
+  2. Run:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+       --force-device-scale-factor=1 --window-size=1280,640 --use-angle=metal --enable-gpu \
+       --user-data-dir="$(mktemp -d)" --virtual-time-budget=9000 \
+       --screenshot=.github/site/card.png "http://127.0.0.1:8000/tools/card.html"
+  The page needs a web server. A browser blocks its scripts when the file is opened from disk.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>jaywalk card</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; background: #121417; }
+  iframe { display: block; width: 1280px; height: 640px; border: 0; }
+</style>
+</head>
+<body>
+  <iframe src="../site/index.html?card" title="jaywalk link preview card"></iframe>
+</body>
+</html>
